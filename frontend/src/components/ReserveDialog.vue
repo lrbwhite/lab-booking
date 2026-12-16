@@ -74,7 +74,7 @@ const emit=defineEmits(["update:visible"])
 const formRef = ref()
 const form = reactive({
     date: "",
-    start_time: "9:00",
+    start_time: "09:00",
     end_time: "18:00",
     remark: ""
 })

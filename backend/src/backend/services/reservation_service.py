@@ -50,7 +50,7 @@ def get_reservation_page_list(
 def create_reservation(db: Session, current_user: User, data: ReservationCreateRequest):
     now=datetime.now()
     current_date=now.strftime("%Y-%m-%d")
-    current_time=now.strftime("%H:%M:%S")
+    current_time=now.strftime("%H:%M")
     if data.date < current_date:
         raise BusinessException(code=400, msg="预约日期不能早于当前日期")
     if data.end_time < data.start_time:
