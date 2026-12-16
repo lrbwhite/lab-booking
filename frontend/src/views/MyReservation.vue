@@ -29,13 +29,13 @@
                     </template>
                 </el-table-column>
                 <el-table-column label="设备" >
-                    <template #default="row">
+                    <template #default="{row}">
                         {{row.equipment_name||'-'}}
                     </template>
                 </el-table-column>
                 <el-table-column prop="date" label="日期" />
                 <el-table-column label="预约时段" >
-                    <template #default="row">
+                    <template #default="{row}">
                         {{row.start_time}}-{{row.end_time}}
                     </template>
                 </el-table-column>
