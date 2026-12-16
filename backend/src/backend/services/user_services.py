@@ -1,5 +1,5 @@
 from backend.models.user import User
-from backend.schemas.user import UserResponse, UserUpdater, PasswordUpdateRequest
+from backend.schemas.user import UserResponse, UserCreateRequest, UserUpdater, PasswordUpdateRequest
 from sqlalchemy.orm import Session
 from backend.common.response import PageResponse
 from backend.common.exceptions import BusinessException
@@ -10,7 +10,7 @@ def get_user_info(user: User)->UserResponse:
     return UserResponse.model_validate(user)
 
 def update_user_info(db: Session, user: User, update_data: UserUpdater):
-    user_dict = update_data.model_dump(exclude_none=True,exclude=["role","status"])#pydatic 转换为字典
+    user_dict = update_data.model_dump(exclude_none=True,exclude=["role"])#pydatic 转换为字典
     for key, value in user_dict.items():
         setattr(user, key, value)
     db.commit()

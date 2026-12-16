@@ -47,7 +47,7 @@ def create_lab(
 def update_lab(
     lab_id: int,
     data: LabUpdateRequest,
-    current_user: Lab = Depends(get_current_user),
+    current_user: Lab = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
     res=lab_services.update_lab(db, lab_id, data)

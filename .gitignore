@@ -229,5 +229,6 @@ yarn-error.log*
 
 uploads/
 
-# 本地设计文档，不纳入版本控制
-docs/
+# 本地设计文档，不纳入版本控制（仅公开架构设计说明）
+docs/*
+!docs/ai-streaming-design.md

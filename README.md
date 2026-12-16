@@ -41,6 +41,7 @@
   - `{"type": "content", "content": "..."}`：增量文本。
   - 结束标记为 `data: [DONE]`。
 - 支持多轮工具调用（上限 5 轮），工具结果会精简字段并限制条数（最多 10 条），避免上下文膨胀。
+- 工具入参经 Pydantic 校验并做类型归一（拒绝布尔值、统一日期格式与状态取值）；校验或业务失败时返回 `retryable` 标记，由模型自行修正参数重试，同一参数连续失败 2 次后不再重试。
 - system prompt 动态注入当前日期（中国标准时间）与用户角色，并包含越权与提示注入防护。
 - 助手仅支持信息查询，不代用户创建或取消预约。
 
@@ -187,12 +188,12 @@ Vite 已将 `/api` 与 `/uploads` 代理到 `http://127.0.0.1:8000`（见 `front
 | GET | `/api/user/me` | 当前用户信息 | 登录 |
 | PUT | `/api/user/me` | 修改个人资料 | 登录 |
 | PUT | `/api/user/password` | 修改密码 | 登录 |
-| GET | `/api/user/list` | 用户分页列表 | 登录 |
+| GET | `/api/user/list` | 用户分页列表 | 管理员 |
 | POST / PUT / DELETE | `/api/user`、`/api/user/{id}` | 用户增改删 | 管理员 |
 | GET | `/api/lab/list` | 实验室分页列表（支持关键字、状态筛选） | 登录 |
 | GET | `/api/lab/{lab_id}` | 实验室详情 | 登录 |
 | POST / DELETE | `/api/lab`、`/api/lab/{lab_id}` | 实验室增删 | 管理员 |
-| PUT | `/api/lab/{lab_id}` | 修改实验室 | 登录 |
+| PUT | `/api/lab/{lab_id}` | 修改实验室 | 管理员 |
 | GET | `/api/equipment/list` | 设备分页列表（支持关键字、实验室筛选） | 登录 |
 | POST / PUT / DELETE | `/api/equipment`、`/api/equipment/{id}` | 设备增改删 | 管理员 |
 | GET | `/api/reservation/list` | 预约列表（管理员看全部，学生仅看本人） | 登录 |
@@ -200,7 +201,6 @@ Vite 已将 `/api` 与 `/uploads` 代理到 `http://127.0.0.1:8000`（见 `front
 | PUT | `/api/reservation/{id}/cancel` | 取消本人待审核预约 | 登录 |
 | PUT | `/api/reservation/{id}/audit` | 审核预约（通过 / 拒绝） | 管理员 |
 | POST | `/api/files/upload` | 文件上传 | 公开 |
-| POST | `/api/ai/chat` | 智能助手（非流式） | 登录 |
 | POST | `/api/ai/chat/stream` | 智能助手（SSE 流式） | 登录 |
 
 ### 响应结构

@@ -43,7 +43,7 @@ def get_user_list(
         page: int = 1,
         page_size: int = 10,
         username: str | None = None,
-        current_user: User = Depends(get_current_user),
+        current_user: User = Depends(get_current_admin),
         db: Session = Depends(get_db),
     ):
         res=user_services.get_user_page_list(db, page, page_size, username)

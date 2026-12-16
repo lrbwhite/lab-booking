@@ -11,7 +11,7 @@ def get_lab_page_list(db: Session, page: int, page_size: int,keywords:str|None=N
     query = db.query(Lab)
     if keywords:
         query = query.filter(Lab.name.like(f"%{keywords}%"))
-    if status:
+    if status is not None:
         query=query.filter(Lab.status==status)
     total = query.count()
     item=(
@@ -40,7 +40,7 @@ def create_lab(db: Session, data: LabCreateRequest):
     db.refresh(lab)
     return LabResponse.model_validate(lab)
 
-def update_lab(db: Session, lab_id: int, data: LabUpdater):
+def update_lab(db: Session, lab_id: int, data: LabUpdateRequest):
     """更新实验室信息"""
     lab = db.query(Lab).filter(Lab.id == lab_id).first()
     if not lab:
@@ -52,7 +52,7 @@ def update_lab(db: Session, lab_id: int, data: LabUpdater):
     db.refresh(lab)
     return LabResponse.model_validate(lab)
 
-def delete_lab(db: Session, lab_id: int,current_lab: Lab):
+def delete_lab(db: Session, lab_id: int):
     """删除实验室"""
     lab = db.query(Lab).filter(Lab.id == lab_id).first()
     if not lab:

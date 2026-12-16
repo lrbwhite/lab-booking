@@ -1,6 +1,7 @@
 import asyncio
 from sqlalchemy.orm import Session
 from datetime import datetime
+from backend.database import SessionLocal
 from backend.models.user import User
 from backend.models.lab import Lab
 from backend.models.equipment import Equipment
@@ -96,6 +97,7 @@ def create_reservation(db: Session, current_user: User, data: ReservationCreateR
         start_time=data.start_time,
         end_time=data.end_time,
         equipment_id=data.equipment_id,
+        remark=data.remark,
         status=0,
     )
 
