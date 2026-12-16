@@ -2,21 +2,36 @@
 
 基于 FastAPI + Vue 3 的实验室 / 设备预约管理系统，支持学生自助预约、管理员审核，并集成大模型 function calling 实现自然语言查询助手。
 
+## 界面预览
+
+> 截图放置于仓库根目录 `screenshots/` 下，按下表命名后替换占位链接即可（建议 1440×900，浏览器全屏窗口，隐藏无关书签栏）。
+
+| 预约列表                                      | 智能助手                             |
+| ----------------------------------------- | -------------------------------- |
+| ![我的预约](screenshots/reservation-list.png) | ![智能助手](screenshots/ai-chat.png) |
+
+<br />
+
+| 文件                                 | 拍摄页面       | 画面要点                                           |
+| ---------------------------------- | ---------- | ---------------------------------------------- |
+| `screenshots/reservation-list.png` | 学生视角「我的预约」 | 至少包含 2\~3 条不同状态的预约记录，其中一条带备注；顶部可见筛选条件          |
+| `screenshots/ai-chat.png`          | 智能助手对话页    | 展示一次完整的流式问答：用户提问「有哪些开放中的实验室」，助手回答中列出实验室名称与开放时间 |
+
 ## 功能特性
 
-| 模块 | 说明 | 学生 | 管理员 |
-| --- | --- | :---: | :---: |
-| 登录鉴权 | JWT 登录态，接口按角色做数据隔离 | ✅ | ✅ |
-| 实验室列表 | 查看开放中的实验室、位置、开放时间 | ✅ | — |
-| 实验室设备 | 查看实验室下的设备、型号、数量、状态 | ✅ | — |
-| 我的预约 | 查看本人预约、按状态筛选、取消待审核预约 | ✅ | — |
-| 预约申请 | 预约实验室或指定设备，提交后进入待审核 | ✅ | — |
-| 实验室管理 | 实验室的增删改查与开放 / 关闭 | — | ✅ |
-| 设备管理 | 设备的增删改查与维修状态维护 | — | ✅ |
-| 预约审核 | 通过 / 拒绝待审核预约 | — | ✅ |
-| 用户管理 | 用户增删改查 | — | ✅ |
-| 个人中心 | 修改资料、头像上传、修改密码 | ✅ | ✅ |
-| 智能助手 | 自然语言查询实验室、设备、本人预约 | ✅ | ✅ |
+| 模块    | 说明                   |  学生 | 管理员 |
+| ----- | -------------------- | :-: | :-: |
+| 登录鉴权  | JWT 登录态，接口按角色做数据隔离   |  ✅  |  ✅  |
+| 实验室列表 | 查看开放中的实验室、位置、开放时间    |  ✅  |  —  |
+| 实验室设备 | 查看实验室下的设备、型号、数量、状态   |  ✅  |  —  |
+| 我的预约  | 查看本人预约、按状态筛选、取消待审核预约 |  ✅  |  —  |
+| 预约申请  | 预约实验室或指定设备，提交后进入待审核  |  ✅  |  —  |
+| 实验室管理 | 实验室的增删改查与开放 / 关闭     |  —  |  ✅  |
+| 设备管理  | 设备的增删改查与维修状态维护       |  —  |  ✅  |
+| 预约审核  | 通过 / 拒绝待审核预约         |  —  |  ✅  |
+| 用户管理  | 用户增删改查               |  —  |  ✅  |
+| 个人中心  | 修改资料、头像上传、修改密码       |  ✅  |  ✅  |
+| 智能助手  | 自然语言查询实验室、设备、本人预约    |  ✅  |  ✅  |
 
 ### 预约规则
 
@@ -51,26 +66,26 @@
 
 后端
 
-| 依赖 | 用途 |
-| --- | --- |
-| FastAPI 0.115 | Web 框架，自动生成 OpenAPI 文档 |
-| SQLAlchemy 2.0 | ORM，使用 `Mapped` 声明式模型 |
-| MySQL + PyMySQL | 数据存储 |
-| pydantic-settings | `.env` 配置加载 |
-| PyJWT + bcrypt | Token 签发与密码哈希 |
-| OpenAI SDK | 大模型调用（AsyncOpenAI 流式） |
-| Uvicorn | ASGI 服务器 |
-| uv | 依赖与虚拟环境管理 |
+| 依赖                | 用途                     |
+| ----------------- | ---------------------- |
+| FastAPI 0.115     | Web 框架，自动生成 OpenAPI 文档 |
+| SQLAlchemy 2.0    | ORM，使用 `Mapped` 声明式模型  |
+| MySQL + PyMySQL   | 数据存储                   |
+| pydantic-settings | `.env` 配置加载            |
+| PyJWT + bcrypt    | Token 签发与密码哈希          |
+| OpenAI SDK        | 大模型调用（AsyncOpenAI 流式）  |
+| Uvicorn           | ASGI 服务器               |
+| uv                | 依赖与虚拟环境管理              |
 
 前端
 
-| 依赖 | 用途 |
-| --- | --- |
-| Vue 3.5 | 组合式 API |
-| Vue Router 5 | 路由与登录守卫 |
-| Element Plus | UI 组件库 |
-| Axios | 请求封装与拦截器 |
-| Vite 8 | 开发服务器与构建 |
+| 依赖           | 用途       |
+| ------------ | -------- |
+| Vue 3.5      | 组合式 API  |
+| Vue Router 5 | 路由与登录守卫  |
+| Element Plus | UI 组件库   |
+| Axios        | 请求封装与拦截器 |
+| Vite 8       | 开发服务器与构建 |
 
 ## 项目结构
 
@@ -123,17 +138,17 @@ CREATE DATABASE lab_booking DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_genera
 
 在 `backend/` 下复制 `.env.example` 为 `.env` 并填写：
 
-| 变量 | 说明 | 示例 |
-| --- | --- | --- |
-| `DB_HOST` / `DB_PORT` | MySQL 地址与端口 | `127.0.0.1` / `3306` |
-| `DB_USER` / `DB_PASSWORD` | 数据库账号 | `root` / `your_password` |
-| `DB_NAME` | 数据库名 | `lab_booking` |
-| `JWT_SECRET_KEY` | 签发密钥，务必修改 | 随机长字符串 |
-| `JWT_EXPIRE_TIME` | Token 有效期，**单位为小时（整数）** | `24` |
-| `JWT_ALGORITHM` | 签名算法 | `HS256` |
-| `LLM_API_KEY` | 大模型 API Key | `sk-xxx` |
-| `LLM_BASE_URL` | OpenAI 兼容接口地址 | `https://api.deepseek.com/v1` |
-| `LLM_MODEL` | 模型名 | `deepseek-chat` |
+| 变量                        | 说明                      | 示例                            |
+| ------------------------- | ----------------------- | ----------------------------- |
+| `DB_HOST` / `DB_PORT`     | MySQL 地址与端口             | `127.0.0.1` / `3306`          |
+| `DB_USER` / `DB_PASSWORD` | 数据库账号                   | `root` / `your_password`      |
+| `DB_NAME`                 | 数据库名                    | `lab_booking`                 |
+| `JWT_SECRET_KEY`          | 签发密钥，务必修改               | 随机长字符串                        |
+| `JWT_EXPIRE_TIME`         | Token 有效期，**单位为小时（整数）** | `24`                          |
+| `JWT_ALGORITHM`           | 签名算法                    | `HS256`                       |
+| `LLM_API_KEY`             | 大模型 API Key             | `sk-xxx`                      |
+| `LLM_BASE_URL`            | OpenAI 兼容接口地址           | `https://api.deepseek.com/v1` |
+| `LLM_MODEL`               | 模型名                     | `deepseek-chat`               |
 
 > 注意：`JWT_EXPIRE_TIME` 在代码中按整数小时使用，请填 `24` 而不是 `24h`，否则配置解析会失败。
 
@@ -145,8 +160,8 @@ uv sync
 uv run uvicorn backend.main:app --reload --port 8000
 ```
 
-- 接口文档：http://127.0.0.1:8000/docs
-- 静态资源（上传文件）：http://127.0.0.1:8000/uploads/...
+- 接口文档：<http://127.0.0.1:8000/docs>
+- 静态资源（上传文件）：<http://127.0.0.1:8000/uploads/>...
 
 ### 4. 初始化管理员账号
 
@@ -174,7 +189,7 @@ npm install
 npm run dev
 ```
 
-打开 http://localhost:5173，使用刚才创建的管理员账号登录。
+打开 http://localhost:3000，使用刚才创建的管理员账号登录。
 
 Vite 已将 `/api` 与 `/uploads` 代理到 `http://127.0.0.1:8000`（见 `frontend/vite.config.js`），因此无需额外配置跨域。
 
@@ -182,26 +197,26 @@ Vite 已将 `/api` 与 `/uploads` 代理到 `http://127.0.0.1:8000`（见 `front
 
 所有接口统一前缀 `/api`，除登录外均需请求头 `Authorization: Bearer <token>`。
 
-| 方法 | 路径 | 说明 | 权限 |
-| --- | --- | --- | --- |
-| POST | `/api/auth/login` | 登录并获取 token | 公开 |
-| GET | `/api/user/me` | 当前用户信息 | 登录 |
-| PUT | `/api/user/me` | 修改个人资料 | 登录 |
-| PUT | `/api/user/password` | 修改密码 | 登录 |
-| GET | `/api/user/list` | 用户分页列表 | 管理员 |
-| POST / PUT / DELETE | `/api/user`、`/api/user/{id}` | 用户增改删 | 管理员 |
-| GET | `/api/lab/list` | 实验室分页列表（支持关键字、状态筛选） | 登录 |
-| GET | `/api/lab/{lab_id}` | 实验室详情 | 登录 |
-| POST / DELETE | `/api/lab`、`/api/lab/{lab_id}` | 实验室增删 | 管理员 |
-| PUT | `/api/lab/{lab_id}` | 修改实验室 | 管理员 |
-| GET | `/api/equipment/list` | 设备分页列表（支持关键字、实验室筛选） | 登录 |
-| POST / PUT / DELETE | `/api/equipment`、`/api/equipment/{id}` | 设备增改删 | 管理员 |
-| GET | `/api/reservation/list` | 预约列表（管理员看全部，学生仅看本人） | 登录 |
-| POST | `/api/reservation` | 创建预约 | 登录 |
-| PUT | `/api/reservation/{id}/cancel` | 取消本人待审核预约 | 登录 |
-| PUT | `/api/reservation/{id}/audit` | 审核预约（通过 / 拒绝） | 管理员 |
-| POST | `/api/files/upload` | 文件上传 | 公开 |
-| POST | `/api/ai/chat/stream` | 智能助手（SSE 流式） | 登录 |
+| 方法                  | 路径                                     | 说明                  | 权限  |
+| ------------------- | -------------------------------------- | ------------------- | --- |
+| POST                | `/api/auth/login`                      | 登录并获取 token         | 公开  |
+| GET                 | `/api/user/me`                         | 当前用户信息              | 登录  |
+| PUT                 | `/api/user/me`                         | 修改个人资料              | 登录  |
+| PUT                 | `/api/user/password`                   | 修改密码                | 登录  |
+| GET                 | `/api/user/list`                       | 用户分页列表              | 管理员 |
+| POST / PUT / DELETE | `/api/user`、`/api/user/{id}`           | 用户增改删               | 管理员 |
+| GET                 | `/api/lab/list`                        | 实验室分页列表（支持关键字、状态筛选） | 登录  |
+| GET                 | `/api/lab/{lab_id}`                    | 实验室详情               | 登录  |
+| POST / DELETE       | `/api/lab`、`/api/lab/{lab_id}`         | 实验室增删               | 管理员 |
+| PUT                 | `/api/lab/{lab_id}`                    | 修改实验室               | 管理员 |
+| GET                 | `/api/equipment/list`                  | 设备分页列表（支持关键字、实验室筛选） | 登录  |
+| POST / PUT / DELETE | `/api/equipment`、`/api/equipment/{id}` | 设备增改删               | 管理员 |
+| GET                 | `/api/reservation/list`                | 预约列表（管理员看全部，学生仅看本人） | 登录  |
+| POST                | `/api/reservation`                     | 创建预约                | 登录  |
+| PUT                 | `/api/reservation/{id}/cancel`         | 取消本人待审核预约           | 登录  |
+| PUT                 | `/api/reservation/{id}/audit`          | 审核预约（通过 / 拒绝）       | 管理员 |
+| POST                | `/api/files/upload`                    | 文件上传                | 公开  |
+| POST                | `/api/ai/chat/stream`                  | 智能助手（SSE 流式）        | 登录  |
 
 ### 响应结构
 
@@ -217,12 +232,12 @@ Vite 已将 `/api` 与 `/uploads` 代理到 `http://127.0.0.1:8000`（见 `front
 
 ## 数据模型
 
-| 表 | 说明 | 关键字段 |
-| --- | --- | --- |
-| `user` | 用户 | `username`、`password`（bcrypt）、`role`（student / admin）、`name`、`email`、`phone`、`avatar` |
-| `labs` | 实验室 | `name`、`description`、`location`、`capacity`、`open_time`、`close_time`、`status`（1 开放 / 0 关闭） |
-| `equipments` | 实验室设备 | `lab_id`、`name`、`spec`、`quantity`、`img`、`status`（1 正常 / 0 维修） |
-| `reservations` | 预约 | `user_id`、`lab_id`、`equipment_id`、`date`、`start_time`、`end_time`、`remark`、`status`（0 待审核 / 1 已通过 / 2 已拒绝 / 3 已取消） |
+| 表              | 说明    | 关键字段                                                                                                              |
+| -------------- | ----- | ----------------------------------------------------------------------------------------------------------------- |
+| `user`         | 用户    | `username`、`password`（bcrypt）、`role`（student / admin）、`name`、`email`、`phone`、`avatar`                             |
+| `labs`         | 实验室   | `name`、`description`、`location`、`capacity`、`open_time`、`close_time`、`status`（1 开放 / 0 关闭）                         |
+| `equipments`   | 实验室设备 | `lab_id`、`name`、`spec`、`quantity`、`img`、`status`（1 正常 / 0 维修）                                                     |
+| `reservations` | 预约    | `user_id`、`lab_id`、`equipment_id`、`date`、`start_time`、`end_time`、`remark`、`status`（0 待审核 / 1 已通过 / 2 已拒绝 / 3 已取消） |
 
 `equipment_id` 为空表示预约整个实验室，不为空表示预约该实验室下的具体设备。
 
