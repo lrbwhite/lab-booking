@@ -4,7 +4,8 @@ from backend.common.exceptions import BusinessException
 from backend.models.user import User
 from backend.schemas.aichat import ChatRequest
 from backend.database import SessionLocal
-from backend.services.ai_tools import TOOL_REGISTRY, TOOLS, TOOL_STATUS_TEXT
+from backend.services.ai_tools import TOOLS, TOOL_SPECS, ToolSpec
+from pydantic import ValidationError
 import json
 from backend.services.prompt import build_system_prompt
 import logging
@@ -41,10 +42,41 @@ def chat_stream(current_user: User,request: ChatRequest):
             ]
     return _chat_generator(current_user,client,messages)
 
+def _execute_tool(spec: ToolSpec, payload: dict, db, current_user: User) -> dict:
+    """校验参数并执行工具，统一返回结构化结果或错误"""
+    if not isinstance(payload, dict):
+        return {
+            "error": "工具参数必须是 JSON 对象",
+            "retryable": True,
+            "hint": "请传入 object 类型的参数",
+        }
+    try:
+        args = spec.args_schema.model_validate(payload)
+    except ValidationError as e:
+        details = [
+            {"field": ".".join(str(part) for part in err["loc"]), "message": err["msg"]}
+            for err in e.errors()
+        ]
+        return {
+            "error": "参数校验失败",
+            "details": details,
+            "retryable": True,
+            "hint": "请修正参数后重新调用",
+        }
+    try:
+        return spec.func(db, current_user, **args.model_dump())
+    except BusinessException as e:
+        return {"error": e.msg, "retryable": e.code == 400}
+    except Exception:
+        logger.exception("调用工具失败: %s", spec.name)
+        return {"error": "工具执行失败", "retryable": False}
+
+
 async def _chat_generator(current_user: User,client: AsyncOpenAI,messages: list):
     """工具循环，统一产出 {"type": "status"|"content", "content": str} 事件"""
     db=SessionLocal()
     try:
+        failed_fingerprints: dict[str, int] = {}
         # 第一轮模型请求前先吐一条状态，让响应尽快返回，避免前端长时间空白
         yield {"type": "status", "content": "正在思考…"}
         for _ in range(5):
@@ -93,17 +125,33 @@ async def _chat_generator(current_user: User,client: AsyncOpenAI,messages: list)
 
             for call in calls:
                 name = call["function"]["name"]
-                yield {"type": "status", "content": TOOL_STATUS_TEXT.get(name, "正在查询数据…")}
-                try:
-                    args=json.loads(call["function"]["arguments"] or "{}")
-                    result=TOOL_REGISTRY[name](db,current_user,**args)
-                except BusinessException as e:
-                    result = {"error": e.msg}
-                except json.JSONDecodeError:
-                    result = {"error": "工具参数不是合法JSON"}
-                except Exception as e:
-                    logger.exception("调用工具失败: %s", e)
-                    result = {"error": "工具执行失败"}
+                spec = TOOL_SPECS.get(name)
+                if spec is None:
+                    result = {"error": f"未知工具：{name}", "retryable": False}
+                else:
+                    yield {"type": "status", "content": spec.status_text}
+                    raw = call["function"]["arguments"] or "{}"
+                    fingerprint = f"{name}:{raw}"
+                    if failed_fingerprints.get(fingerprint, 0) >= 2:
+                        result = {
+                            "error": "相同参数已失败多次，请勿重试",
+                            "retryable": False,
+                        }
+                    else:
+                        try:
+                            payload = json.loads(raw)
+                        except json.JSONDecodeError:
+                            result = {
+                                "error": "工具参数不是合法 JSON",
+                                "retryable": True,
+                                "hint": "请重新生成完整 JSON 参数后调用",
+                            }
+                        else:
+                            result = _execute_tool(spec, payload, db, current_user)
+                        if result.get("retryable"):
+                            failed_fingerprints[fingerprint] = (
+                                failed_fingerprints.get(fingerprint, 0) + 1
+                            )
                 messages.append({
                     "role": "tool",
                     "tool_call_id": call["id"],
